@@ -1,0 +1,15 @@
+# Lean / Lake build products
+/.lake/
+**/.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+
+# macOS
+.DS_Store
+
+# Private working material — outreach drafts and the unpublished joint paper.
+# These live in the private working repo, not here.
+outreach/
+paper/

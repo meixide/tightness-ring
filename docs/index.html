@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lean 4 formalisation of the stochastic order symbols: O_P(1) as a commutative ring, o_P(1) as its ideal, with M-estimator asymptotics.">
+<title>The Ring of Uniform Tightness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --bg:#EDEFF2; --surface:#FBFCFD; --surface-2:#F4F6F8;
+  --ink:#131A24; --ink-soft:#4C596A; --ink-faint:#778494;
+  --rule:#CFD6DE; --rule-soft:#E1E6EB;
+  --ring:#1F4E79; --ring-wash:#E2EAF2;
+  --ideal:#A33A35; --ideal-wash:#F5E4E2;
+  --ok:#2F6B4F; --warn:#8A5A12;
+  --shadow:0 1px 2px rgba(19,26,36,.06),0 8px 24px -12px rgba(19,26,36,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C; --surface:#171E27; --surface-2:#1C242F;
+    --ink:#E4E9EF; --ink-soft:#9DAABA; --ink-faint:#6E7C8D;
+    --rule:#28323F; --rule-soft:#202935;
+    --ring:#7FB0DE; --ring-wash:#17293A;
+    --ideal:#E59A93; --ideal-wash:#3A211F;
+    --ok:#79BE9B; --warn:#D9A85C;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C; --surface:#171E27; --surface-2:#1C242F;
+  --ink:#E4E9EF; --ink-soft:#9DAABA; --ink-faint:#6E7C8D;
+  --rule:#28323F; --rule-soft:#202935;
+  --ring:#7FB0DE; --ring-wash:#17293A;
+  --ideal:#E59A93; --ideal-wash:#3A211F;
+  --ok:#79BE9B; --warn:#D9A85C;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.prose{max-width:66ch}
+
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,6vw,3.9rem);line-height:1.04;letter-spacing:-.018em}
+h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;letter-spacing:-.012em}
+h3{font-size:1.12rem;line-height:1.3}
+p{margin:0}
+em{font-style:italic}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);
+}
+
+/* ---------- masthead ---------- */
+header.top{border-bottom:1px solid var(--rule);background:var(--surface)}
+.top-in{display:flex;flex-direction:column;gap:34px;padding:64px 0 44px}
+.title-row{display:flex;flex-direction:column;gap:18px}
+h1 .op{color:var(--ring)}
+h1 .op-l{color:var(--ideal)}
+.lede{font-size:1.14rem;color:var(--ink-soft);max-width:60ch}
+.lede b{color:var(--ink);font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:2px;
+  border:1px solid var(--rule);background:var(--surface-2);
+  font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-soft);
+}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.chip.warn .dot{background:var(--warn)}
+
+/* ---------- structure diagram ---------- */
+.struct{
+  display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--rule);
+  background:var(--surface);box-shadow:var(--shadow);
+}
+.struct-band{padding:22px 24px;border-bottom:1px solid var(--rule-soft)}
+.struct-band:last-child{border-bottom:0}
+.struct-band .lab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.struct-band .sym{font-family:Newsreader,serif;font-size:1.45rem;font-weight:600}
+.band-ring .sym{color:var(--ring)}
+.band-ideal .sym{color:var(--ideal)}
+.band-ring{background:linear-gradient(90deg,var(--ring-wash),transparent 62%)}
+.band-ideal{background:linear-gradient(90deg,var(--ideal-wash),transparent 62%)}
+.struct-band .desc{font-size:.93rem;color:var(--ink-soft);margin-top:7px;max-width:62ch}
+.struct-band .lean{margin-top:11px}
+
+.lean{
+  font-family:"IBM Plex Mono",monospace;font-size:.79rem;line-height:1.62;
+  background:var(--surface-2);border:1px solid var(--rule-soft);
+  padding:12px 14px;overflow-x:auto;white-space:pre;color:var(--ink);
+}
+.lean .kw{color:var(--ring);font-weight:500}
+.lean .cm{color:var(--ink-faint);font-style:italic}
+.lean .nm{color:var(--ideal)}
+
+section{padding:64px 0}
+section+section{border-top:1px solid var(--rule)}
+.sec-head{display:flex;flex-direction:column;gap:11px;margin-bottom:32px;max-width:66ch}
+.sec-head p{color:var(--ink-soft)}
+
+/* ---------- rules table ---------- */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:0;
+  border:1px solid var(--rule);background:var(--surface)}
+.rule-cell{padding:20px;border-right:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+.rule-cell .math{font-family:Newsreader,serif;font-size:1.16rem;margin-bottom:9px}
+.rule-cell .why{font-size:.86rem;color:var(--ink-soft);margin-bottom:11px}
+.rule-cell .nmref{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ring);word-break:break-all}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;
+  letter-spacing:.09em;text-transform:uppercase;padding:2px 7px;border-radius:2px;margin-bottom:10px}
+.tag.ring{background:var(--ring-wash);color:var(--ring)}
+.tag.ideal{background:var(--ideal-wash);color:var(--ideal)}
+
+/* ---------- proof walkthrough ---------- */
+.proof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0;
+  border:1px solid var(--rule);background:var(--surface);box-shadow:var(--shadow)}
+@media(max-width:860px){.proof{grid-template-columns:1fr}}
+.steps{border-right:1px solid var(--rule);display:flex;flex-direction:column}
+@media(max-width:860px){.steps{border-right:0;border-bottom:1px solid var(--rule)}}
+.step{
+  display:grid;grid-template-columns:30px 1fr;gap:13px;align-items:start;
+  padding:15px 18px;border-bottom:1px solid var(--rule-soft);
+  background:none;border-left:3px solid transparent;text-align:left;width:100%;
+  font:inherit;color:inherit;cursor:pointer;
+}
+.step:last-child{border-bottom:0}
+.step:hover{background:var(--surface-2)}
+.step[aria-selected="true"]{background:var(--surface-2);border-left-color:var(--ring)}
+.step:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.step .n{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-faint);padding-top:2px}
+.step[aria-selected="true"] .n{color:var(--ring)}
+.step .t{font-size:.9rem;line-height:1.45}
+.step .law{font-family:"IBM Plex Mono",monospace;font-size:.68rem;
+  letter-spacing:.07em;text-transform:uppercase;margin-top:5px;color:var(--ink-faint)}
+.step[aria-selected="true"] .law.absorb{color:var(--ideal);font-weight:600}
+.panel{padding:26px 24px;display:flex;flex-direction:column;gap:15px;min-height:330px}
+.panel .ph{font-family:Newsreader,serif;font-size:1.28rem}
+.panel .pd{font-size:.93rem;color:var(--ink-soft)}
+.panel .pn{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--ring);
+  padding-top:12px;border-top:1px solid var(--rule-soft);margin-top:auto;word-break:break-all}
+
+/* ---------- index ---------- */
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+input[type="search"]{
+  flex:1 1 230px;padding:9px 13px;border:1px solid var(--rule);background:var(--surface);
+  color:var(--ink);font:inherit;font-size:.9rem;border-radius:2px;
+}
+input[type="search"]:focus{outline:2px solid var(--ring);outline-offset:-1px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{padding:7px 12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink-soft);
+  font-family:"IBM Plex Mono",monospace;font-size:.74rem;cursor:pointer;border-radius:2px}
+.fbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fbtn:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+
+.decls{border:1px solid var(--rule);background:var(--surface);overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th{
+  text-align:left;padding:11px 16px;border-bottom:1px solid var(--rule);
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-faint);font-weight:500;white-space:nowrap;
+}
+td{padding:11px 16px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.nm{font-family:"IBM Plex Mono",monospace;font-size:.79rem;color:var(--ring);white-space:nowrap}
+td.st{font-family:Newsreader,serif;font-size:1rem}
+td.role{white-space:nowrap}
+.count{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--ink-faint)}
+.empty{padding:26px 16px;color:var(--ink-faint);font-size:.9rem}
+
+/* ---------- status ---------- */
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:18px}
+.scard{border:1px solid var(--rule);background:var(--surface);padding:20px;display:flex;flex-direction:column;gap:9px}
+.scard h3{font-size:1rem}
+.scard ul{margin:0;padding-left:17px;font-size:.88rem;color:var(--ink-soft);display:flex;flex-direction:column;gap:6px}
+.scard .hd{display:flex;align-items:center;gap:9px}
+.sdot{width:8px;height:8px;border-radius:50%;flex:none}
+.sdot.done{background:var(--ok)}.sdot.open{background:var(--warn)}.sdot.next{background:var(--ring)}
+
+.note{border-left:3px solid var(--ideal);padding:14px 18px;background:var(--ideal-wash);
+  font-size:.91rem;color:var(--ink);max-width:66ch}
+.gap{border:1px solid var(--ideal);background:var(--ideal-wash);padding:24px;display:flex;
+  flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.gap .eyebrow{color:var(--ideal)}
+.gap h3{font-size:1.24rem;color:var(--ink)}
+.gap p{font-size:.95rem;color:var(--ink)}
+.gap .quote{font-family:Newsreader,serif;font-style:italic;font-size:1.02rem;
+  border-left:2px solid var(--ideal);padding-left:14px;color:var(--ink-soft)}
+.cmp{border:1px solid var(--rule);background:var(--surface);overflow-x:auto}
+.cmp table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:640px}
+.cmp td.who{font-weight:600;white-space:nowrap}
+.cmp td.who span{display:block;font-weight:400;font-size:.76rem;color:var(--ink-faint);
+  font-family:"IBM Plex Mono",monospace;margin-top:3px}
+.cmp .no{color:var(--ideal);font-family:"IBM Plex Mono",monospace;font-size:.78rem}
+.cmp .yes{color:var(--ring);font-family:"IBM Plex Mono",monospace;font-size:.78rem}
+footer{border-top:1px solid var(--rule);padding:34px 0 54px;color:var(--ink-faint);font-size:.83rem}
+footer a{color:var(--ring)}
+.stack{display:flex;flex-direction:column;gap:20px}
+.stack-lg{display:flex;flex-direction:column;gap:34px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="title-row">
+      <span class="eyebrow">Lean 4 · Mathlib · formalisation</span>
+      <h1>The Ring of<br>Uniform Tightness</h1>
+      <p class="lede">Asymptotic statistics has an algebraic structure nobody was using.
+        <b class="op">O<sub>P</sub>(1)</b> is a commutative ring, <b class="op-l">o<sub>P</sub>(1)</b>
+        is an ideal inside it, and every &ldquo;<em>= &hellip; + o<sub>P</sub>(1)</em>&rdquo; in a
+        statistics paper is an equality in the quotient ring. This library makes that literal, and
+        machine-checks an M-estimator theorem with it.</p>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span>0 sorry</span>
+      <span class="chip"><span class="dot"></span>87 declarations</span>
+      <span class="chip"><span class="dot"></span>Mathlib master · Lean 4.34.0-rc1</span>
+      <span class="chip"><span class="dot"></span>axioms: propext, Classical.choice, Quot.sound</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="gap">
+      <span class="eyebrow">What the formalisation found</span>
+      <h3>A gap in a standard textbook proof</h3>
+      <p>van de Geer's Lemma 10.2.1 absorbs the remainder term into <em>o<sub>P</sub>(1)</em> at a
+        point where <em>√n(θ̂−θ₀) ∈ O<sub>P</sub>(1)</em> is not yet available — it is precisely what
+        the argument is deriving. The published proof reads:</p>
+      <p class="quote">0 = o<sub>P</sub>(n<sup>−1/2</sup>) + V(θ̂−θ₀) + o(|θ̂−θ₀|) + P<sub>n</sub>ψ<sub>θ₀</sub></p>
+      <p>and reads the conclusion off. Our own paper draft has the same step, phrased as
+        &ldquo;but θ<sub>n</sub> − θ₀ ∈ I, so multiplying both sides by its norm&rdquo;. Lean refused it.</p>
+      <p>The library does not patch the hole by assuming √n-consistency. It <b>derives</b> the rate:
+        rewrite condition&nbsp;b as an exact factorisation <em>√n Pψ<sub>θ̂</sub> = √n(θ̂−θ₀)·(V + u)</em>
+        with <em>u ∈ o<sub>P</sub>(1)</em>, then observe that on the event <em>|u| ≤ |V|/2</em> the factor is
+        bounded away from zero. Conditions&nbsp;b and&nbsp;c alone suffice, as originally claimed.</p>
+    </div>
+
+    <div class="sec-head">
+      <span class="eyebrow">The thesis</span>
+      <h2>Three lines of Lean that carry the whole idea</h2>
+      <p>The eight ring axioms are free — <code>ℕ → Ω → ℝ</code> is already a commutative ring in
+        Mathlib. What has to be proved is <em>closure</em>, and closure is exactly the familiar
+        calculus of stochastic order symbols.</p>
+    </div>
+
+    <div class="struct">
+      <div class="struct-band band-ring">
+        <div class="lab"><span class="sym">A = O<sub>P</sub>(1)</span><span class="eyebrow">subring</span></div>
+        <p class="desc">Uniformly tight sequences of random variables, a subring of the ring of
+          <em>all</em> sequences. Membership is closed under <code>+</code>, <code>×</code>, <code>−</code>.</p>
+        <div class="lean"><span class="kw">def</span> <span class="nm">OP1</span> (Ω) [MeasureSpace Ω] : Subring (ℕ → Ω → ℝ) <span class="kw">where</span>
+  carrier  := {X | IsBigOP X}
+  add_mem' := IsBigOP.add   <span class="cm">-- O_P(1) + O_P(1) = O_P(1)</span>
+  mul_mem' := IsBigOP.mul   <span class="cm">-- O_P(1) · O_P(1) = O_P(1)</span></div>
+      </div>
+      <div class="struct-band band-ideal">
+        <div class="lab"><span class="sym">I = o<sub>P</sub>(1)</span><span class="eyebrow">ideal</span></div>
+        <p class="desc">Sequences converging to zero in probability. Additive closure is Slutsky;
+          absorption <em>A · I ⊆ I</em> is what makes it an ideal rather than a mere subgroup.</p>
+        <div class="lean"><span class="kw">def</span> <span class="nm">oP1</span> (Ω) [MeasureSpace Ω] : Ideal (OP1 Ω) <span class="kw">where</span>
+  carrier   := {X | IsLittleOP (X : ℕ → Ω → ℝ)}
+  add_mem'  := <span class="kw">fun</span> hx hy => IsLittleOP.add hx hy
+  smul_mem' := <span class="kw">fun</span> c _ hx => IsLittleOP.bigOP_mul c.2 hx</div>
+      </div>
+      <div class="struct-band">
+        <div class="lab"><span class="sym">A ⧸ I</span><span class="eyebrow">quotient ring — the payoff</span></div>
+        <p class="desc">Because Mathlib knows <code>oP1</code> is an <code>Ideal</code>, the quotient is a
+          <code>CommRing</code> for free, and asymptotic equality becomes ordinary equality.</p>
+        <div class="lean"><span class="kw">theorem</span> <span class="nm">asympEq_iff_quotient_eq</span> (X Y : OP1 Ω) :
+    (X : ℕ → Ω → ℝ) ≃ₚ (Y : ℕ → Ω → ℝ) ↔
+      Ideal.Quotient.mk (oP1 Ω) X = Ideal.Quotient.mk (oP1 Ω) Y</div>
+      </div>
+    </div>
+
+    <div class="struct">
+      <div class="struct-band band-ring">
+        <div class="lab"><span class="sym">O<sub>P</sub>(1) = tightness</span><span class="eyebrow">grounded in Mathlib</span></div>
+        <p class="desc">This is not a private definition. A sequence converging in distribution has
+          laws which, together with the limit, form a <em>compact</em> set in the space of probability
+          measures — so <code>isTightMeasureSet_of_isCompact_closure</code> applies and Prokhorov's
+          theorem hands back tightness. <code>IsBigOP</code> is therefore literally Mathlib's
+          <code>IsTightMeasureSet</code>, read along a sequence.</p>
+        <p class="desc">The one difference is the <b>∃ N</b>. Tightness of a <em>family</em> asks for a
+          single compact set carrying every measure at once; <em>asymptotic</em> tightness of a
+          <em>sequence</em> only asks for it eventually. That quantifier is exactly what makes
+          O<sub>P</sub>(1) closed under the ring operations, and it is the whole reason a ring exists
+          here rather than merely a tight family.</p>
+        <div class="lean"><span class="kw">theorem</span> <span class="nm">IsBigOP.of_tendstoInDistribution</span>
+    (h : TendstoInDistribution X atTop Z (<span class="kw">fun</span> _ => ℙ) μ&#39;) : IsBigOP X</div>
+      </div>
+    </div>
+
+    <div class="note"><b>Why no measurability hypotheses?</b> Mathlib measures are outer measures
+      defined on every set, so <code>measure_mono</code> and <code>measure_union_le</code> hold
+      unconditionally. Every closure proof routes through one union-bound lemma,
+      <code>meas_lt_norm_le_add</code>, which turns a pointwise bound into a probabilistic one.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="sec-head">
+      <span class="eyebrow">Closure</span>
+      <h2>The calculus rules, as ring laws</h2>
+      <p>Each rule textbooks state as a separate fact is one closure obligation of the algebraic
+        structure. Nothing else needs proving — associativity, distributivity and the rest are inherited.</p>
+    </div>
+    <div class="rules">
+      <div class="rule-cell"><span class="tag ring">ring</span>
+        <div class="math">O<sub>P</sub>(1) + O<sub>P</sub>(1) = O<sub>P</sub>(1)</div>
+        <p class="why">Split ε in half, bound each term past its own index, union bound.</p>
+        <div class="nmref">IsBigOP.add</div></div>
+      <div class="rule-cell"><span class="tag ring">ring</span>
+        <div class="math">O<sub>P</sub>(1) · O<sub>P</sub>(1) = O<sub>P</sub>(1)</div>
+        <p class="why">Same shape with thresholds <em>M₁M₂</em> instead of <em>M₁+M₂</em>.</p>
+        <div class="nmref">IsBigOP.mul</div></div>
+      <div class="rule-cell"><span class="tag ideal">ideal</span>
+        <div class="math">o<sub>P</sub>(1) + o<sub>P</sub>(1) = o<sub>P</sub>(1)</div>
+        <p class="why">Slutsky. Gives the additive subgroup.</p>
+        <div class="nmref">IsLittleOP.add</div></div>
+      <div class="rule-cell"><span class="tag ideal">absorption</span>
+        <div class="math">O<sub>P</sub>(1) · o<sub>P</sub>(1) = o<sub>P</sub>(1)</div>
+        <p class="why">The load-bearing one. Threshold <em>δ/M</em> on the small factor; this single
+          law is what kills every remainder term downstream.</p>
+        <div class="nmref">IsLittleOP.bigOP_mul</div></div>
+      <div class="rule-cell"><span class="tag ideal">ideal</span>
+        <div class="math">o<sub>P</sub>(1) ⊆ O<sub>P</sub>(1)</div>
+        <p class="why">Take threshold 1. Puts the ideal inside the ring.</p>
+        <div class="nmref">IsLittleOP.isBigOP</div></div>
+      <div class="rule-cell"><span class="tag ideal">rates</span>
+        <div class="math">o<sub>P</sub>(R<sub>n</sub>) ⊆ o<sub>P</sub>(1)</div>
+        <p class="why">One line once the ideal exists: an ideal absorbs multiplication.</p>
+        <div class="nmref">littleOPIdeal_le</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="sec-head">
+      <span class="eyebrow">Application</span>
+      <h2>Asymptotic linearity, step by step</h2>
+      <p>van de Geer's Lemma 10.2.1 in the scalar case. Select a step to see what it establishes and
+        which algebraic law does the work. Two steps use absorption; that is the entire content of
+        the &ldquo;remainder is negligible&rdquo; hand-wave.</p>
+    </div>
+
+    <div class="proof">
+      <div class="steps" role="tablist" aria-label="Proof steps"></div>
+      <div class="panel" role="tabpanel" id="panel">
+        <div class="ph"></div>
+        <div class="pd"></div>
+        <div class="lean"></div>
+        <div class="pn"></div>
+      </div>
+    </div>
+
+    <div class="note"><b>What the formalisation caught.</b> Both van de Geer's published proof and
+      our own paper draft absorb the remainder before <em>√n(θ̂−θ₀) ∈ O<sub>P</sub>(1)</em> is
+      available — it is what the argument is deriving. Lean refused the step. Rather than assume
+      √n-consistency, the library derives it at step 6 from an approximate factorisation, so
+      conditions&nbsp;b and&nbsp;c alone suffice, as claimed.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="sec-head">
+      <span class="eyebrow">Interface</span>
+      <h2>Finite-sample bounds compose as ideal arithmetic</h2>
+      <p>Concentration theory delivers bounds of the shape &ldquo;with probability at least 1−δ,
+        ‖X<sub>n</sub>‖ ≤ C(δ)·R<sub>n</sub>&rdquo;. Written as <code>HasRate X R</code> — that is,
+        membership in the ideal generated by R — combining them stops being fresh ε–δ work.</p>
+    </div>
+    <div class="rules">
+      <div class="rule-cell"><span class="tag ring">composition</span>
+        <div class="math">O<sub>P</sub>(R) + O<sub>P</sub>(S) ⊆ O<sub>P</sub>(R+S)</div>
+        <p class="why">Two bounds add. One proof, reused forever.</p>
+        <div class="nmref">HasRate.add</div></div>
+      <div class="rule-cell"><span class="tag ideal">composition</span>
+        <div class="math">O<sub>P</sub>(R) · O<sub>P</sub>(S) ⊆ O<sub>P</sub>(R·S)</div>
+        <p class="why">Two bounds multiply — the step behind the product-rate condition.</p>
+        <div class="nmref">HasRate.mul</div></div>
+      <div class="rule-cell"><span class="tag ideal">collapse</span>
+        <div class="math">R<sub>n</sub> → 0 ⟹ O<sub>P</sub>(R) ⊆ o<sub>P</sub>(1)</div>
+        <p class="why">Consistency falls out of any vanishing rate, with no argument repeated.</p>
+        <div class="nmref">HasRate.isLittleOP</div></div>
+    </div>
+
+    <div class="proof" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div class="ph">Worked composition 1 — the ERM oracle inequality</div>
+        <div class="pd">One uniform deviation bound, used on both sides of the empirical optimality
+          inequality. The excess risk of an empirical risk minimiser inherits the deviation rate, and
+          consistency is then a single call rather than a new proof.</div>
+        <div class="lean"><span class="kw">theorem</span> <span class="nm">excessRisk_hasRate</span>
+    (hdev : ∀ n ω h, |Lhat n ω h - L h| ≤ D n ω)   <span class="cm">-- a Rademacher/chaining bound</span>
+    (hopt : ∀ n ω, Lhat n ω (hhat n ω) ≤ Lhat n ω h₀)
+    (hmin : ∀ h, L h₀ ≤ L h) (hD : HasRate D R) :
+    HasRate (<span class="kw">fun</span> n ω => L (hhat n ω) - L h₀) (<span class="kw">fun</span> n => 2 * R n)</div>
+      </div>
+    </div>
+
+    <div class="proof" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div class="ph">Worked composition 2 — the product-rate condition</div>
+        <div class="pd">Two <em>different</em> nuisance bounds, at rates from any finite-sample theory,
+          combining multiplicatively. This is the double machine learning requirement: the
+          <em>product</em> of the rates must be o(n<sup>−1/2</sup>), which neither rate need satisfy
+          alone. Everything after the two input bounds is ideal arithmetic.</div>
+        <div class="lean"><span class="kw">theorem</span> <span class="nm">isLittleOP_sqrt_mul_of_product_rate</span>
+    (h₁ : HasRate E₁ R₁) (h₂ : HasRate E₂ R₂)
+    (hbias : ∀ n ω, ‖B n ω‖ ≤ ‖E₁ n ω‖ * ‖E₂ n ω‖)
+    (hprod : Tendsto (<span class="kw">fun</span> n => √n * (R₁ n * R₂ n)) atTop (𝓝 0)) :
+    IsLittleOP (<span class="kw">fun</span> n ω => √n * B n ω)</div>
+        <div class="pn">holds for nₙ^(−α), n^(−β) whenever α + β &gt; 1/2 — sqrt_mul_polynomial_rate_tendsto_zero</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="sec-head">
+      <span class="eyebrow">Reference</span>
+      <h2>Every result in the library</h2>
+      <p>Filter by algebraic role, or search names and statements.</p>
+    </div>
+    <div class="searchbar">
+      <input type="search" id="q" placeholder="Search names and statements…" aria-label="Search declarations">
+      <div class="filters" id="filters"></div>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="decls">
+      <table>
+        <thead><tr><th>Declaration</th><th>Statement</th><th>Role</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="sec-head">
+      <span class="eyebrow">Interoperation</span>
+      <h2>Plugging in without forking anything</h2>
+      <p>Every 2026 Lean statistics development works on a <b>triangular array</b>: the sample of
+        size n lives in <code>Fin n → Ω</code> under a product measure that changes with n. A ring
+        fixed to a single Ω cannot plug into that. So the ring was rebuilt over an arbitrary family
+        <code>μ : ∀ n, Measure (α n)</code> — same closure proofs, same subring, same ideal — and the
+        original library is recovered as the constant array.</p>
+    </div>
+
+    <div class="struct">
+      <div class="struct-band band-ring">
+        <div class="lab"><span class="sym">Same ring, any array</span><span class="eyebrow">Interop.lean</span></div>
+        <p class="desc">The fixed-space library is definitionally the special case, so nothing is
+          duplicated and nothing downstream breaks.</p>
+        <div class="lean"><span class="kw">def</span> <span class="nm">OP1A</span> (μ : ∀ n, Measure (α n)) : Subring (∀ n, α n → ℝ)
+<span class="kw">def</span> <span class="nm">oP1A</span> (μ : ∀ n, Measure (α n)) : Ideal (OP1A μ)
+
+<span class="kw">theorem</span> <span class="nm">isBigOPA_const_space_iff</span> : IsBigOPA (<span class="kw">fun</span> _ => ℙ) X ↔ IsBigOP X</div>
+      </div>
+      <div class="struct-band band-ideal">
+        <div class="lab"><span class="sym">Their predicate, our ideal</span><span class="eyebrow">to Wei–Zheng–Fang–Lu</span></div>
+        <p class="desc">Their <code>AsymptoticallyLinearAt</code> unfolds to convergence in probability
+          of the linearisation residual over <code>Measure.pi</code>. That is exactly membership in
+          our ideal — so anything the calculus proves negligible discharges the field they currently
+          assume and document as &ldquo;not proved here&rdquo;.</p>
+        <div class="lean"><span class="kw">theorem</span> <span class="nm">tendstoInProbArray_iff_isLittleOPA</span> :
+    TendstoInProbArray μ X ↔ IsLittleOPA μ X
+
+<span class="kw">theorem</span> <span class="nm">asymptoticallyLinearAt_of_isLittleOPA</span>
+    (h : IsLittleOPA μ (<span class="kw">fun</span> n x => √n * (T n x - c) - lin n x)) :
+    TendstoInProbArray μ (<span class="kw">fun</span> n x => √n * (T n x - c) - lin n x)</div>
+      </div>
+      <div class="struct-band band-ring">
+        <div class="lab"><span class="sym">Their bound, our rate</span><span class="eyebrow">from lean-rademacher</span></div>
+        <p class="desc">A concentration theorem concludes &ldquo;with probability at least 1−δ, the
+          deviation is at most b(δ,n)&rdquo;. Whenever that profile factors as C(δ)·Rₙ — which the
+          √(log(1/δ)/n), √(d/n) and entropy-integral shapes all do — it is a rate, and the rest is
+          ideal arithmetic.</p>
+        <div class="lean"><span class="kw">theorem</span> <span class="nm">HasRateA.of_tailBound</span>
+    (hb : HasTailBoundA μ X b)
+    (hfac : ∀ δ, 0 &lt; δ → δ &lt; 1 → ∃ C &gt; 0, ∀ n, b δ n ≤ C * R n) :
+    HasRateA μ X R</div>
+      </div>
+    </div>
+
+    <div class="gap">
+      <span class="eyebrow">End to end</span>
+      <h3>A finite-sample bound becomes an asymptotic hypothesis</h3>
+      <p>The composite runs from the shape group 1 <em>proves</em> to the shape group 3
+        <em>consumes</em>, with our ideal arithmetic in between. Neither development is edited.</p>
+      <div class="lean"><span class="kw">theorem</span> <span class="nm">asymptoticallyLinearAt_of_tailBound</span>
+    (htail : HasTailBoundA μ (<span class="kw">fun</span> n x => √n * (T n x - c) - lin n x) b)
+    (hfac  : ∀ δ, 0 &lt; δ → δ &lt; 1 → ∃ C &gt; 0, ∀ n, b δ n ≤ C * R n)
+    (hR    : Tendsto R atTop (𝓝 0)) :
+    TendstoInProbArray μ (<span class="kw">fun</span> n x => √n * (T n x - c) - lin n x)</div>
+      <p>And the M-estimator argument itself now runs on arrays too, so the chain is complete: the
+        same conditions a, b, c deliver the linearisation residual in the influence-function format
+        the efficiency developments expect, with φ = −V⁻¹ψ<sub>θ₀</sub>.</p>
+      <div class="lean"><span class="kw">theorem</span> <span class="nm">tendstoInProbArray_m_estimator</span> … :
+    TendstoInProbArray μ (<span class="kw">fun</span> n x =>
+      √n * (θ n x - θ₀) - (√n)⁻¹ * ∑ i : Fin n, (-(V⁻¹) * ψ θ₀ (obs n x i)))</div>
+      <p>Taking <code>α n = Fin n → Ω</code> and <code>μ n = Measure.pi (fun _ => P)</code> is
+        literally their setting. What remains is to prove condition c from a chaining bound rather
+        than assume it — the one genuine mathematical gap left in the chain.</p>
+    </div>
+
+    <div class="note"><b>What actually blocks a real <code>require</code> today.</b> Nothing
+      mathematical — only version skew. <code>lean-rademacher</code> pins Lean v4.27.0-rc1,
+      <code>Lean-Asymptotic-Statistical-Theory</code> pins v4.29.1, this library is on v4.34.0-rc1.
+      The bridges above are written so that once the toolchains agree, discharging them is an
+      <code>exact</code>.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="sec-head">
+      <span class="eyebrow">Where this sits</span>
+      <h2>Three Lean groups, one missing layer</h2>
+      <p>Formalised statistical learning theory arrived in force in 2026. Two groups built the
+        finite-sample machinery; one built the asymptotic superstructure. None built the algebra in
+        between, and none can currently state the conclusion that motivates the whole subject.</p>
+    </div>
+
+    <div class="cmp">
+      <table>
+        <thead><tr><th>Development</th><th>What it gives</th><th>O<sub>P</sub>/o<sub>P</sub> calculus</th><th>Ring / ideal</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="who">Sonoda et al.<span>ITP 2026 · lean-rademacher · MIT</span></td>
+            <td>Rademacher complexity, symmetrization, McDiarmid, Dudley entropy integral, chaining,
+              ℓ₁/ℓ₂ predictor bounds</td>
+            <td class="no">none</td><td class="no">none</td>
+          </tr>
+          <tr>
+            <td class="who">Zhang, Lee, Liu<span>arXiv 2602.02285</span></td>
+            <td>Gaussian Lipschitz concentration, Dudley for sub-Gaussian processes, sparse
+              least-squares at a sharp rate</td>
+            <td class="no">none</td><td class="no">none</td>
+          </tr>
+          <tr>
+            <td class="who">Wei, Zheng, Fang, Lu<span>arXiv 2606.20642 · 154 files</span></td>
+            <td>LAN, Hájek–Le Cam convolution, Donsker via bracketing, semiparametric efficiency,
+              Z-estimators, one-step estimators</td>
+            <td class="no">ad-hoc Slutsky lemmas; o<sub>P</sub> appears only in docstrings</td>
+            <td class="no">none</td>
+          </tr>
+          <tr>
+            <td class="who">This library<span>OpRing · MEstimator · Rates</span></td>
+            <td>Asymptotic linearity <em>derived</em> from conditions a, b, c; rate composition;
+              adapters into all three</td>
+            <td class="yes">the calculus, proved once</td>
+            <td class="yes">Subring, Ideal, quotient</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="gap">
+      <span class="eyebrow">The missing sentence</span>
+      <h3>None of the finite-sample work can state √n(θ̂−θ₀) ⇝ N(0, Σ)</h3>
+      <p>Not &ldquo;has not yet proved&rdquo; — <em>cannot express</em>. High-probability bounds at fixed
+        n have no vocabulary for a limit in distribution of a rescaled estimation error. That
+        sentence is what applied statisticians and ML theorists actually quote, and getting to it
+        from a concentration bound is exactly the o<sub>P</sub>/O<sub>P</sub> bookkeeping this
+        library performs.</p>
+    </div>
+
+    <div class="note"><b>Two kinds of hidden hypothesis.</b> Sonoda et al. describe their real
+      mathematical contribution as isolating the <em>measurability</em> side-conditions that are
+      &ldquo;routinely implicit in empirical-process arguments but not presented as a single textbook
+      lemma&rdquo;. This library does the same for <em>asymptotic remainders</em>. The two omissions
+      have different histories: classically, and especially when proving central limit theorems,
+      working statisticians pressed on consistency, rates and remainder terms and treated
+      measurability as a technicality to be waved through — and that is precisely the style of proof
+      found throughout the machine learning literature. Formalisation refuses both kinds of
+      hand-wave, which is why the two efforts uncover complementary gaps.</div>
+
+    <div class="note"><b>The join.</b> Condition c, asymptotic equicontinuity, is still a hypothesis
+      here. It is exactly what chaining and entropy bounds deliver. Discharging it from the Dudley
+      machinery would give the first machine-checked asymptotic normality theorem for a nontrivial
+      M-estimator. Note also that Wei et al. <em>assume</em> asymptotic linearity — their
+      <code>asympLinear_25_54</code> field is explicitly &ldquo;not proved here&rdquo; — and then derive
+      efficiency from it. That is precisely what this library produces.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack-lg">
+    <div class="sec-head">
+      <span class="eyebrow">Status</span>
+      <h2>Proved, assumed, and next</h2>
+    </div>
+    <div class="status">
+      <div class="scard">
+        <div class="hd"><span class="sdot done"></span><h3>Machine-checked</h3></div>
+        <ul>
+          <li>Ring and ideal structure, quotient bridge</li>
+          <li>All four calculus rules</li>
+          <li>Ideal is proper and <em>not</em> prime</li>
+          <li>Weak LLN via Mathlib's <code>strong_law_ae_real</code></li>
+          <li>M-estimator asymptotic linearity, scalar case</li>
+          <li>√n-consistency <em>derived</em>, not assumed</li>
+          <li>O<sub>P</sub>(1) ⟺ tightness of the laws (Prokhorov)</li>
+          <li>Convergence in distribution ⟹ O<sub>P</sub>(1)</li>
+          <li>The CLT hypothesis discharged from Mathlib's CLT</li>
+          <li>The ring and ideal on arbitrary triangular arrays</li>
+          <li>The M-estimator theorem on arrays, in influence-function format</li>
+          <li>Rate composition: sums, products, and collapse to o_P(1)</li>
+          <li>ERM oracle inequality and the product-rate condition</li>
+          <li>Hypotheses shown satisfiable via the sample mean</li>
+        </ul>
+      </div>
+      <div class="scard">
+        <div class="hd"><span class="sdot open"></span><h3>Still hypotheses</h3></div>
+        <ul>
+          <li>Asymptotic equicontinuity (condition c) — supplied as <code>hc</code>; the only
+            hypothesis in the chain that is not yet a theorem somewhere</li>
+          <li>Scalar parameter only; ℝ<sup>p</sup> is additive, and the scalar case stays</li>
+          <li>Mutual independence required by the CLT route, versus pairwise for the LLN</li>
+        </ul>
+      </div>
+      <div class="scard">
+        <div class="hd"><span class="sdot next"></span><h3>Next</h3></div>
+        <ul>
+          <li>Discharge condition c from lean-rademacher's chaining bounds — the last real gap</li>
+          <li>Vectorise to ℝ<sup>p</sup> as an <code>A</code>-module, keeping the scalar case</li>
+          <li>Rename and refile to Mathlib conventions, then upstream the tightness API</li>
+          <li>Asymptotic relative efficiency as a statement about the quotient ring</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Formalisation of <em>The Ring of Uniform Tightness</em> (C. García Meixide, K. Miller).
+      Related developments: Sonoda et al., <em>ITP 2026</em> (arXiv:2503.19605);
+      Zhang, Lee &amp; Liu (arXiv:2602.02285); Wei, Zheng, Fang &amp; Lu (arXiv:2606.20642).
+      Application follows S. van de Geer, <em>Empirical Process Theory</em> (2022), Lemma 10.2.1.
+      Built on <a href="https://leanprover-community.github.io/">Lean 4 and Mathlib</a>.</p>
+  </div>
+</footer>
+
+<script>
+const STEPS=[
+ {t:"The sign sequence σ = sgn(θ̂−θ₀) is O_P(1)",law:"bounded ⇒ tight",abs:false,
+  h:"A bounded sequence is tight",
+  d:"σ takes values in {−1, +1}, so it never exceeds threshold 1. This is the only reason σ is allowed into the algebra at all.",
+  c:"have hσ : IsBigOP (fun n ω => if 0 ≤ θ n ω - θ₀ then (1:ℝ) else -1) :=\n  isBigOP_of_bounded (C := 1) (fun n ω => by split <;> simp)",n:"isBigOP_of_bounded"},
+ {t:"u = r · σ is still o_P(1)",law:"absorption A · I ⊆ I",abs:true,
+  h:"The ideal absorbs the bounded factor",
+  d:"r is the remainder from condition b and lies in I. Multiplying by the bounded σ keeps it there — the first of two places where the ideal property does real work.",
+  c:"have hu : IsLittleOP (fun n ω => r n ω * (if 0 ≤ θ n ω - θ₀ then (1:ℝ) else -1)) :=\n  (IsLittleOP.mul_bigOP hb hσ).congr (fun _ _ => rfl)",n:"IsLittleOP.mul_bigOP"},
+ {t:"Condition b becomes an exact factorisation",law:"pointwise algebra",abs:false,
+  h:"√n Pψ_θ̂ = √n(θ̂−θ₀) · (V + u)",
+  d:"Using |θ̂−θ₀| = σ·(θ̂−θ₀), the differentiability condition turns from a sum into a product. This is the reformulation that makes the rate derivable rather than assumed.",
+  c:"have hfac : ∀ (n : ℕ) (ω : Ω), Real.sqrt n * popAvg Z (ψ (θ n ω))\n    = (Real.sqrt n * (θ n ω - θ₀)) * (V + r n ω * (if 0 ≤ θ n ω - θ₀ then 1 else -1))",n:"hfac (local)"},
+ {t:"Score equation plus condition c",law:"I closed under negation",abs:false,
+  h:"√n Pψ_θ̂ + νₙ(ψ_θ₀) ∈ I",
+  d:"Pₙψ_θ̂ = 0 by definition of the estimator, so the empirical process at θ̂ is exactly −√n Pψ_θ̂. Condition c then swaps θ̂ for θ₀ at the cost of an o_P(1) term.",
+  c:"have hSG : IsLittleOP (fun n ω =>\n    Real.sqrt n * popAvg Z (ψ (θ n ω)) + empProc Z (ψ θ₀) n ω) := by\n  refine (IsLittleOP.neg hc).congr (fun n ω => ?_)",n:"IsLittleOP.neg"},
+ {t:"So √n Pψ_θ̂ is O_P(1)",law:"I ⊆ A, A closed under −",abs:false,
+  h:"The scaled population score is tight",
+  d:"Subtract the CLT term νₙ(ψ_θ₀) ∈ A from something in I ⊆ A. That term being O_P(1) is itself a theorem now — isBigOP_empProc derives it from Mathlib\u2019s central limit theorem through Prokhorov.",
+  c:"have hS : IsBigOP (fun n ω => Real.sqrt n * popAvg Z (ψ (θ n ω))) :=\n  (hSG.isBigOP.sub hclt).congr (fun n ω => by simp only [Pi.sub_apply]; ring)",n:"IsLittleOP.isBigOP"},
+ {t:"√n-consistency, derived",law:"analytic lemma",abs:false,
+  h:"√n(θ̂−θ₀) ∈ O_P(1)",
+  d:"The step both van de Geer and the paper draft skip. From Y = X·(V+u) with V ≠ 0 and u ∈ I: on the event |u| ≤ |V|/2 the factor is bounded away from zero, so X inherits tightness from Y. No division by a possibly-zero quantity.",
+  c:"theorem isBigOP_of_mul_add_littleOP {X Y u : ℕ → Ω → ℝ} {V : ℝ} (hV : V ≠ 0)\n    (hY : IsBigOP Y) (hu : IsLittleOP u)\n    (hfac : ∀ n ω, Y n ω = X n ω * (V + u n ω)) : IsBigOP X",n:"isBigOP_of_mul_add_littleOP"},
+ {t:"The remainder is negligible",law:"absorption A · I ⊆ I",abs:true,
+  h:"√n(θ̂−θ₀) · u ∈ I",
+  d:"Now that the rate is known, absorption applies: tight times small is small. This is the step the informal proofs assert; here it is a theorem consuming a theorem.",
+  c:"have hcross : IsLittleOP (fun n ω =>\n    (Real.sqrt n * (θ n ω - θ₀)) *\n      (r n ω * (if 0 ≤ θ n ω - θ₀ then (1:ℝ) else -1))) :=\n  (IsLittleOP.bigOP_mul hroot hu).congr (fun _ _ => rfl)",n:"IsLittleOP.bigOP_mul"},
+ {t:"Subtract it off",law:"I closed under −",abs:false,
+  h:"V · √n(θ̂−θ₀) + νₙ(ψ_θ₀) ∈ I",
+  d:"Expand the factorisation and cancel the cross term against step 7. What survives is the linear relation.",
+  c:"have hmain : IsLittleOP (fun n ω =>\n    V * (Real.sqrt n * (θ n ω - θ₀)) + empProc Z (ψ θ₀) n ω) := by\n  refine (hSG.sub hcross).congr (fun n ω => ?_)",n:"IsLittleOP.sub"},
+ {t:"Divide by V",law:"constants are O_P(1)",abs:false,
+  h:"√n(θ̂−θ₀) = −V⁻¹ νₙ(ψ_θ₀) + o_P(1)",
+  d:"Multiplying by the constant V⁻¹ stays inside the ideal. The influence function is −V⁻¹ψ_θ₀; with a CLT for νₙ(ψ_θ₀) this is asymptotic normality.",
+  c:"theorem m_estimator_asymptotically_linear … :\n    IsLittleOP (fun n ω =>\n      Real.sqrt n * (θ n ω - θ₀) + V⁻¹ * empProc Z (ψ θ₀) n ω)",n:"m_estimator_asymptotically_linear"}
+];
+
+const stepsEl=document.querySelector(".steps"), panel=document.getElementById("panel");
+STEPS.forEach((s,i)=>{
+  const b=document.createElement("button");
+  b.className="step"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",i===0);
+  b.setAttribute("aria-controls","panel"); b.type="button";
+  b.innerHTML='<span class="n">'+String(i+1).padStart(2,"0")+'</span><span><span class="t">'+
+    s.t+'</span><span class="law'+(s.abs?" absorb":"")+'">'+s.law+'</span></span>';
+  b.addEventListener("click",()=>sel(i));
+  stepsEl.appendChild(b);
+});
+function esc(x){return x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function sel(i){
+  const s=STEPS[i];
+  [...stepsEl.children].forEach((c,j)=>c.setAttribute("aria-selected",j===i));
+  panel.querySelector(".ph").textContent=s.h;
+  panel.querySelector(".pd").textContent=s.d;
+  panel.querySelector(".lean").innerHTML=esc(s.c);
+  panel.querySelector(".pn").textContent=s.n;
+}
+sel(0);
+
+const DECLS=[
+ ["IsBigOP","X is uniformly tight: ∀ε ∃M ∃N ∀n≥N, ℙ(‖Xₙ‖>M) ≤ ε","def"],
+ ["IsLittleOP","X → 0 in probability","def"],
+ ["meas_lt_norm_le_add","pointwise bound ⇒ union bound on exceedance probabilities","core"],
+ ["IsBigOP.add","O_P(1) + O_P(1) = O_P(1)","ring"],
+ ["IsBigOP.mul","O_P(1) · O_P(1) = O_P(1)","ring"],
+ ["IsBigOP.neg","−O_P(1) = O_P(1)","ring"],
+ ["IsBigOP.sub","O_P(1) − O_P(1) = O_P(1)","ring"],
+ ["IsBigOP.zero","0 ∈ O_P(1)","ring"],
+ ["IsBigOP.one","1 ∈ O_P(1)","ring"],
+ ["isBigOP_const","constant sequences are tight","ring"],
+ ["isBigOP_of_bounded","uniformly bounded ⇒ tight","ring"],
+ ["IsBigOP.const_mul","c · O_P(1) = O_P(1)","ring"],
+ ["IsLittleOP.add","o_P(1) + o_P(1) = o_P(1) — Slutsky","ideal"],
+ ["IsLittleOP.sub","o_P(1) − o_P(1) = o_P(1)","ideal"],
+ ["IsLittleOP.neg","−o_P(1) = o_P(1)","ideal"],
+ ["IsLittleOP.zero","0 ∈ o_P(1)","ideal"],
+ ["IsLittleOP.mul","o_P(1) · o_P(1) = o_P(1)","ideal"],
+ ["IsLittleOP.bigOP_mul","O_P(1) · o_P(1) = o_P(1) — absorption","ideal"],
+ ["IsLittleOP.mul_bigOP","o_P(1) · O_P(1) = o_P(1)","ideal"],
+ ["IsLittleOP.const_mul","c · o_P(1) = o_P(1)","ideal"],
+ ["IsLittleOP.isBigOP","o_P(1) ⊆ O_P(1)","ideal"],
+ ["OP1","O_P(1) as a Subring of ℕ → Ω → ℝ","struct"],
+ ["oP1","o_P(1) as an Ideal of OP1","struct"],
+ ["AsympEq","X ≃ₚ Y, i.e. X = Y + o_P(1)","struct"],
+ ["AsympEq.refl","≃ₚ is reflexive","struct"],
+ ["AsympEq.symm","≃ₚ is symmetric","struct"],
+ ["AsympEq.trans","≃ₚ is transitive","struct"],
+ ["AsympEq.add","≃ₚ respects addition","struct"],
+ ["AsympEq.mul","≃ₚ respects multiplication of O_P(1) factors","struct"],
+ ["asympEq_iff_quotient_eq","X ≃ₚ Y ⟺ equal in OP1 ⧸ oP1","struct"],
+ ["bigOPIdeal","O_P(Rₙ) as the principal ideal (Rₙ)","struct"],
+ ["littleOPIdeal","o_P(Rₙ) = {Yₙ Rₙ : Yₙ ∈ o_P(1)}","struct"],
+ ["littleOPIdeal_le","o_P(Rₙ) ⊆ o_P(1)","struct"],
+ ["littleOPIdeal_le_bigOPIdeal","o_P(Rₙ) ⊆ O_P(Rₙ)","struct"],
+ ["one_not_mem_oP1","1 ∉ o_P(1): the ideal is proper","struct"],
+ ["oP1_ne_top","o_P(1) ≠ ⊤","struct"],
+ ["oP1_not_isPrime","o_P(1) is not a prime ideal","struct"],
+ ["not_isLittleOP_of_frequently","cofinal everywhere-large ⇒ not o_P(1)","struct"],
+ ["alt / alt'","the sequences 1,0,1,0,… and 0,1,0,1,…","struct"],
+ ["isBigOP_iff_exists_isCompact","O_P(1) ⟺ a compact set eventually carries the mass","bridge"],
+ ["isBigOP_of_isTightMeasureSet","tight family of laws ⇒ O_P(1)","bridge"],
+ ["IsBigOP.of_tendstoInDistribution","convergence in distribution ⇒ O_P(1), via Prokhorov","bridge"],
+ ["isLittleOP_sub_of_tendstoInMeasure","convergence in measure ⇒ o_P(1)","bridge"],
+ ["isLittleOP_average_sub_expectation","weak LLN: centred sample average ∈ o_P(1)","bridge"],
+ ["empAvg / popAvg","empirical measure Pₙg and population mean Pg","app"],
+ ["empAvgAt","Pₙ applied to the score at the estimated parameter","app"],
+ ["empProc","empirical process νₙ(g) = √n (Pₙ − P) g","app"],
+ ["empProcAt","νₙ(ψ_θ̂ₙ), the process at the estimator","app"],
+ ["isBigOP_of_mul_add_littleOP","Y = X(V+u), u ∈ o_P(1), V ≠ 0 ⇒ X ∈ O_P(1)","app"],
+ ["m_estimator_asymptotically_linear","√n(θ̂−θ₀) = −V⁻¹νₙ(ψ_θ₀) + o_P(1)","app"],
+ ["empAvgAt_sample_mean","the sample mean solves the score equation exactly","app"],
+ ["popAvg_const_sub","P(c − Z) = c − PZ","app"],
+ ["isBigOP_empProc","the empirical process is O_P(1), from Mathlib's CLT","app"],
+ ["HasRate","‖Xₙ‖ ≤ C(δ)·Rₙ with probability 1−δ: membership in the ideal (R)","rate"],
+ ["hasRate_one_iff","HasRate X 1 ⟺ IsBigOP X","rate"],
+ ["HasRate.of_le","a dominated sequence inherits the rate","rate"],
+ ["HasRate.deterministic_mul","aₙXₙ has rate |aₙ|Rₙ","rate"],
+ ["HasRate.add","O_P(R) + O_P(S) ⊆ O_P(R+S): two bounds add","rate"],
+ ["HasRate.mul","O_P(R) · O_P(S) ⊆ O_P(R·S): two bounds multiply","rate"],
+ ["HasRate.isLittleOP","a vanishing rate collapses to o_P(1)","rate"],
+ ["excessRisk_le_two_mul","excess risk ≤ 2 × uniform deviation","rate"],
+ ["excessRisk_hasRate","ERM oracle inequality as a rate statement","rate"],
+ ["excessRisk_isLittleOP","consistency of the ERM, one line from the rate","rate"],
+ ["isLittleOP_sqrt_mul_of_product_rate","double machine learning: √n R₁R₂ → 0 kills the bias","rate"],
+ ["sqrt_mul_polynomial_rate_tendsto_zero","holds for n^(−α), n^(−β) when α+β > 1/2","rate"],
+ ["IsBigOPA / IsLittleOPA","the order symbols for a triangular array μ : ∀ n, Measure (α n)","interop"],
+ ["OP1A","O_P(1) as a Subring of ∀ n, α n → ℝ","interop"],
+ ["oP1A","o_P(1) as an Ideal of OP1A","interop"],
+ ["IsLittleOPA.bigOPA_mul","absorption survives on arrays","interop"],
+ ["isBigOPA_const_space_iff","the fixed-space library is the constant array","interop"],
+ ["TendstoInProbArray","convergence in probability, written as the other groups write it","interop"],
+ ["tendstoInProbArray_iff_isLittleOPA","their predicate is our ideal membership","interop"],
+ ["asymptoticallyLinearAt_of_isLittleOPA","discharges the field Wei et al. assume","interop"],
+ ["HasTailBoundA","the shape a concentration theorem delivers","interop"],
+ ["HasRateA.of_tailBound","a factorable tail bound is a rate","interop"],
+ ["HasRateA.isLittleOPA","vanishing rate ⇒ o_P(1), on arrays","interop"],
+ ["asymptoticallyLinearAt_of_tailBound","end to end: group 1's output → group 3's input","interop"],
+ ["empAvgA / popAvgP / empProcA","empirical and population averages on a triangular array","interop"],
+ ["isBigOPA_of_mul_add_littleOPA","√n-consistency derived, on arrays","interop"],
+ ["m_estimator_asymptotically_linear_array","van de Geer 10.2.1 on a triangular array","interop"],
+ ["empProc_eq_influence_sum","the conclusion as a linearisation residual, φ = −V⁻¹ψ_θ₀","interop"],
+ ["tendstoInProbArray_m_estimator","the complete chain: conditions a,b,c → their assumed predicate","interop"],
+ ["sample_mean_asymptotically_linear","non-vacuity: all hypotheses hold for the sample mean","app"]
+];
+const ROLES={ring:"Ring closure",ideal:"Ideal",struct:"Structure",bridge:"Mathlib bridge",app:"M-estimator",rate:"Rates",interop:"Interop",def:"Definition",core:"Core lemma"};
+const COLOR={ring:"ring",ideal:"ideal",rate:"ideal",interop:"ring"};
+let active="all", query="";
+const fEl=document.getElementById("filters");
+["all","ring","ideal","struct","bridge","app","rate","interop"].forEach(k=>{
+  const b=document.createElement("button");
+  b.className="fbtn"; b.type="button"; b.textContent=k==="all"?"all":ROLES[k];
+  b.setAttribute("aria-pressed",k==="all");
+  b.addEventListener("click",()=>{active=k;[...fEl.children].forEach(c=>c.setAttribute("aria-pressed",c===b));render()});
+  fEl.appendChild(b);
+});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value.toLowerCase();render()});
+function render(){
+  const tb=document.getElementById("tbody");
+  const rows=DECLS.filter(([n,s,r])=>
+    (active==="all"||r===active||(active==="struct"&&(r==="def"||r==="core"))) &&
+    (n.toLowerCase().includes(query)||s.toLowerCase().includes(query)));
+  tb.innerHTML = rows.length? rows.map(([n,s,r])=>
+    '<tr><td class="nm">'+esc(n)+'</td><td class="st">'+esc(s)+
+    '</td><td class="role"><span class="tag '+(COLOR[r]||"ring")+'">'+ROLES[r]+'</span></td></tr>').join("")
+    : '<tr><td colspan="3" class="empty">Nothing matches that search.</td></tr>';
+  document.getElementById("count").textContent=rows.length+" of "+DECLS.length+" shown";
+}
+render();
+</script>
+
+</body>
+</html>

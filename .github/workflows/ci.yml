@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # `use-mathlib-cache` runs `lake exe cache get` for us, fetching the
+      # prebuilt Mathlib oleans pinned in lake-manifest.json. Without it the
+      # runner would compile Mathlib from source and time out.
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
