@@ -13,3 +13,6 @@
 # These live in the private working repo, not here.
 outreach/
 paper/
+
+# machine-local session context — never commit
+private/
