@@ -1,5 +1,8 @@
 # The Ring of Uniform Tightness
 
+[![CI](https://github.com/meixide/tightness-ring/actions/workflows/ci.yml/badge.svg)](https://github.com/meixide/tightness-ring/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
 A Lean 4 formalisation of the algebraic structure underlying the stochastic order
 symbols of asymptotic statistics, and an application to M-estimator asymptotics.
 
