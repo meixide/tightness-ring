@@ -6,7 +6,10 @@ entropy integral, …) delivers results of the shape
 
   "with probability at least `1 - δ`, `‖Xₙ‖ ≤ C(δ) · Rₙ`".
 
-`HasRate X R` below is exactly that shape.  The point of this file is that once
+`HasRate X R` below is exactly that shape.  For positive rates it is membership
+in the principal ideal `R · O_P(1)`; that identification is not formalised here,
+and the composition rules are proved directly for the tail-bound definition.
+The point of this file is that once
 such bounds are phrased as membership in the ideals of `OpRing.lean`, *composing*
 them is algebra rather than fresh `ε`–`δ` bookkeeping: sums, products and
 deterministic rescalings of rate statements are one-line consequences, and any

@@ -12,7 +12,7 @@ ideal `I ⊆ A`, the classical proof
     0 = Pₙψ_θ̂ = (Pₙ - P)ψ_θ̂ + Pψ_θ̂,   Pψ_θ̂ = V(θ̂-θ₀) + o(|θ̂-θ₀|)
     ⟹  √n(θ̂ - θ₀) = -V⁻¹ √n Pₙψ_θ₀ + o_P(1)
 
-becomes *bookkeeping in `A` together with one use of the absorption law
+becomes *bookkeeping in `A` together with two uses of the absorption law
 `A · I ⊆ I`* — which is exactly the step that handles the remainder term.
 
 Nothing here is assumed about the `√n`-rate of `θ̂`: it is **derived**
@@ -98,7 +98,7 @@ case).  Let `θ̂ₙ` solve the estimating equation `Pₙ ψ_θ̂ₙ = 0` and le
 `P ψ_θ₀ = 0`.  Assume
 
 * `hclt`  : the empirical process `νₙ(ψ_θ₀) = √n Pₙψ_θ₀` is `O_P(1)`
-            (this is the CLT — Mathlib has no CLT yet, so it is an hypothesis);
+            (the CLT input; supplied for i.i.d. L² scores by `isBigOP_empProc` below);
 * `hb`,`hb'` : *condition b*, differentiability of `θ ↦ Pψ_θ` at `θ₀` with
             derivative `V ≠ 0`, evaluated along `θ̂ₙ`: the remainder `r` is
             `o_P(1)` (this is where consistency of `θ̂ₙ` enters);
@@ -203,9 +203,11 @@ end CLT
 /-! ## The hypotheses are not vacuous: the sample mean
 
 Squared-error loss `γ_θ(z) = (z-θ)²/2` has score `ψ_θ(z) = θ - z`, and the
-resulting M-estimator is the sample mean.  Conditions a, b and c all hold
-(with `V = 1`, remainder `r = 0`, and an *exactly* zero equicontinuity defect),
-so the hypothesis set of `m_estimator_asymptotically_linear` is satisfiable. -/
+resulting M-estimator is the sample mean.  The score equation, condition b in
+its probabilistic form and the consequence of condition c used here all hold
+(with `V = 1`, remainder `r = 0`, and an *exactly* zero equicontinuity defect);
+the CLT input `hclt` is left as a hypothesis, supplied by `isBigOP_empProc` for
+i.i.d. L² data. -/
 
 section SampleMean
 

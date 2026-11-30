@@ -22,11 +22,13 @@ dudley_entropy_integral_abs :
 bounds the complexity of a class `F` whose empirical norms are at most `c`; taking
 `F` to be the shrinking class `{ψ_θ - ψ_θ₀ : |θ - θ₀| ≤ δ}` makes `c = c δ` tend to
 zero with `δ`, and the `12/√m` cancels the `√n` scaling of the empirical process.
-So `J δ` is their right-hand side, and `J δ → 0` is the entropy condition.
+So `J δ` is their right-hand side, and `J δ` arbitrarily small for small `δ` is
+the entropy condition.
 
 Nothing here depends on their package: as elsewhere in this development the
-adapter is written against the *shape* of the conclusion, so their theorem
-discharges `ModulusControlled` by `exact` once the toolchains agree.
+adapter is written against the *shape* of the conclusion, so their theorem is
+intended to discharge `ModulusControlled` (after Markov's inequality) once the
+toolchains agree; that composition has not yet been checked.
 -/
 import TightnessRing.MEstimatorArray
 
@@ -95,7 +97,8 @@ Feeding the previous theorem into `m_estimator_asymptotically_linear_array`
 replaces condition c by an entropy bound on the shrinking class together with
 consistency of the estimator.  Every hypothesis is then either a modelling
 assumption (the estimating equation, differentiability of the population score),
-a theorem of Mathlib (the CLT, via `isBigOP_empProc`), or a finite-sample entropy
+an input that `isBigOP_empProc` supplies from Mathlib's CLT for i.i.d. L² scores,
+or a finite-sample entropy
 bound of the kind `lean-rademacher` proves. -/
 
 /-- **Asymptotic linearity of an M-estimator, with condition c derived.** -/

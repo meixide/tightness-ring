@@ -153,10 +153,11 @@ theorem empProc_eq_influence_sum (obs : ∀ n, α n → Fin n → ℝ) (P : Meas
     field_simp
     linear_combination (V⁻¹ * ∑ i : Fin n, ψ θ₀ (obs n x i)) * hsq
 
-/-- **The complete chain.**  Conditions a, b and c on a triangular array produce
-exactly the asymptotic-linearity predicate that the semiparametric-efficiency
-developments assume, with influence function `-V⁻¹ψ_θ₀`.  Nothing on their side
-is modified: this discharges their hypothesis. -/
+/-- **The complete chain.**  Conditions b and c (in probabilistic form) on a
+triangular array produce the asymptotic-linearity predicate that the
+semiparametric-efficiency developments assume, as restated in `Interop.lean`,
+with influence function `-V⁻¹ψ_θ₀`.  Once their library can be imported, this
+discharges their hypothesis without modifying their side. -/
 theorem tendstoInProbArray_m_estimator
     (obs : ∀ n, α n → Fin n → ℝ) (P : Measure ℝ) (ψ : ℝ → ℝ → ℝ)
     (θ : ∀ n, α n → ℝ) (θ₀ V : ℝ) (r : ∀ n, α n → ℝ)

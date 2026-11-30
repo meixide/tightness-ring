@@ -16,8 +16,8 @@ Concretely, without editing a line of anyone else's code:
 
 * `tendstoInProbArray_iff_isLittleOPA` — their convergence-in-probability
   predicate, stated with `Tendsto … (𝓝 0)` over `Measure.pi`, is our `o_P(1)`.
-* `asymptoticallyLinearAt_of_isLittleOPA` — hands back exactly the predicate that
-  Wei–Zheng–Fang–Lu **assume** (their `asympLinear_25_54` field, whose docstring
+* `asymptoticallyLinearAt_of_isLittleOPA` — hands back, as restated here, the
+  predicate that Wei–Zheng–Fang–Lu **assume** (their `asympLinear_25_54` field, whose docstring
   says the empirical-process content is "not proved here").
 * `HasRateA.of_tailBound` — converts a `lean-rademacher`-shaped tail bound
   ("with probability `1-δ`, the deviation is at most `b δ n`") into a rate.
@@ -290,9 +290,11 @@ theorem tendstoInProbArray_iff_isLittleOPA {X : ∀ n, α n → ℝ} :
     simp only [Set.mem_ofPred_eq, Real.norm_eq_abs] at hx ⊢
     linarith
 
-/-- **The handoff.**  Anything our calculus shows to be `o_P(1)` discharges the
+/-- **The handoff.**  Anything our calculus shows to be `o_P(1)` yields the
 asymptotic-linearity predicate that their efficiency theorems take as an
-assumption — their `asympLinear_25_54` field, documented as "not proved here". -/
+assumption — their `asympLinear_25_54` field, documented as "not proved here" —
+as restated in this file; type-checking against their declaration awaits a
+common toolchain. -/
 theorem asymptoticallyLinearAt_of_isLittleOPA
     {T : ∀ n, α n → ℝ} {lin : ∀ n, α n → ℝ} {c : ℝ}
     (h : IsLittleOPA μ (fun n x => Real.sqrt n * (T n x - c) - lin n x)) :
