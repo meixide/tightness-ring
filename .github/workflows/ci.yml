@@ -18,3 +18,11 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: true
+
+      # `lake build` treats `sorry` as a warning and never inspects axioms, so
+      # check explicitly that every public declaration uses only propext,
+      # Classical.choice and Quot.sound (fails on sorryAx, ofReduceBool, ...).
+      - name: Check axioms
+        run: |
+          python3 scripts/check_axioms.py --self-test
+          python3 scripts/check_axioms.py

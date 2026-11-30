@@ -20,8 +20,9 @@ Verification invariants — keep these true in every commit:
 
 - Zero `sorry`: `grep -rn "sorry" TightnessRing*.lean TightnessRing/` must be empty.
 - Axioms: `#print axioms <thm>` must report only `propext`, `Classical.choice`,
-  `Quot.sound` for every public theorem. Check by compiling a scratch file with
-  `lake env lean <file>`.
+  `Quot.sound` for every public declaration. `python3 scripts/check_axioms.py`
+  (after `lake build`) does this for all of them and runs in CI; it also catches
+  `sorry` (as `sorryAx`), which `lake build` only warns about.
 - CI (`.github/workflows/ci.yml`) uses `leanprover/lean-action` with
   `use-mathlib-cache: true`; if it breaks it is almost always the pinned Mathlib
   revision aging out of the cache — bump `lake-manifest.json` and fix drift.
