@@ -3,8 +3,8 @@
 Lean 4 formalisation of the stochastic order symbols of asymptotic statistics:
 `O_P(1)` is a commutative ring, `o_P(1)` is an ideal of it, and "`= … + o_P(1)`"
 is an equality in the quotient. Applied to derive asymptotic linearity of
-M-estimators (van de Geer, Lemma 10.2.1), including the `√n`-rate that the
-published proof uses without establishing.
+M-estimators (van de Geer's lecture notes, Lemma 10.2.1), including the
+`√n`-rate that the proof there uses without deriving.
 
 Machine-local, non-public session context (if present) lives in
 `private/CONTEXT.md`, which is gitignored. Read it first when resuming work.
@@ -54,7 +54,7 @@ Browsable overview: `docs/index.html`, deployed at
    for closure under scalar multiplication by ring elements; the scalars here are
    `O_P(1)` sequences, so the field is discharged by `IsLittleOP.bigOP_mul`,
    i.e. `O_P(1)·o_P(1) = o_P(1)`.
-3. **No measurability hypotheses anywhere.** Mathlib measures are outer measures
+3. **No measurability hypotheses in the ring or the M-estimator theorem.** Mathlib measures are outer measures
    defined on every set; `measure_mono` and `measure_union_le` hold
    unconditionally, and every closure proof routes through the single union-bound
    lemma `meas_lt_norm_le_add`. Law-based statements (`isBigOP_iff_map`,
@@ -64,10 +64,14 @@ Browsable overview: `docs/index.html`, deployed at
    `V + u_n` can vanish with small positive probability; on `{|u_n| ≤ |V|/2}` it
    is bounded away from zero, giving
    `{|X_n| > 2M/|V|} ⊆ {|Y_n| > M} ∪ {|u_n| > |V|/2}`.
-5. **The `∃ N` in `IsBigOP` is load-bearing.** It is *asymptotic* tightness of a
-   sequence (vs. tightness of the family) that is closed under multiplication and
-   hence forms a ring; it also separates the notion from Mathlib's
-   `IsTightMeasureSet`, to which it is bridged, not identified.
+5. **The `∃ N` in `IsBigOP` is a convenience, not a necessity.** Tightness of
+   the whole family (`∀ n`) is also closed under products by the same union bound,
+   and for real random variables finitely many indices never matter, so the two
+   notions agree. The `∃ N` form matches how the symbol is used (eventually, i.e.
+   along `atTop`) and keeps the notion separate from Mathlib's
+   `IsTightMeasureSet`, to which it is bridged, not identified. (Corrected
+   2026-11-30: an earlier version called it load-bearing; the audit showed that
+   is false.)
 
 ## Style
 

@@ -21,26 +21,32 @@ the closure conditions of that structure.
 
 ## What the formalisation found
 
-Formalising van de Geer's *Empirical Process Theory* (2022), Lemma 10.2.1
-(asymptotic normality of M-estimators) showed that its proof is not self-contained.
+Formalising Lemma 10.2.1 (asymptotic normality of M-estimators) of van de Geer's
+lecture notes *Empirical Process Theory* (ETH Zürich, 2022) showed that its proof,
+as written, is not self-contained.
 
 The five-line proof absorbs the remainder `o(|θ̂ₙ − θ₀|)` into `o_P(n^{-1/2})`. The
 text reads
 
 > `0 = o_P(n^{-1/2}) + V(θ̂ₙ − θ₀) + o(|θ̂ₙ − θ₀|) + Pₙψ_θ₀`
 
-and the conclusion is read off. That absorption needs `√n(θ̂ₙ − θ₀) ∈ O_P(1)`, and
-conditions a, b, c do not supply it. Lean refuses the step.
+and the conclusion is read off. That absorption needs `√n(θ̂ₙ − θ₀) ∈ O_P(1)`,
+which is not among the lemma's hypotheses and which the proof does not establish.
+Lean refuses the step.
 
-The rate is not absent from the book: Lemma 10.4.1 establishes
-`|θ̂ₙ − θ₀| = O_P(1/√n)` from the optimality inequality `Pₙ(γ_θ̂ₙ − γ_θ₀) ≤ 0` on
-the *loss*. But that argument belongs to the second, stronger condition set
-aa/bb/cc, and is unavailable from a/b/c, which work with the score `ψ`. So the
-precise finding is that **Lemma 10.2.1 is not self-contained under its own
-hypotheses**.
+The hypotheses are not at fault: they do imply the rate (below), and the missing
+step is short. Nor is the rate absent from the notes: Section 10.4 introduces
+conditions aa/bb/cc on the *loss*, described there as a relaxation of a/b/c, and
+the proof of Lemma 10.4.1 obtains `|θ̂ₙ − θ₀| = O_P(1/√n)` from the optimality
+inequality `Pₙ(γ_θ̂ₙ − γ_θ₀) ≤ 0`. So the precise finding is narrower: **the proof
+of Lemma 10.2.1 uses a rate it does not derive, and the text does not say where
+the rate comes from.**
 
-This library closes that, without importing the loss-based argument and without
-assuming `√n`-consistency. It **derives** the rate from a, b and c themselves: condition b is rewritten as an exact factorisation
+This library supplies the step from the score-based conditions directly, without
+the loss-based argument and without assuming `√n`-consistency. It **derives** the
+rate from conditions b and c, taken in their standard probabilistic form along the
+consistent estimator (that translation is done on paper; the formal development
+starts from it): condition b is rewritten as an exact factorisation
 
 ```
 √n Pψ_θ̂  =  √n(θ̂ₙ − θ₀) · (V + u),      u ∈ o_P(1)

@@ -237,10 +237,12 @@ footer a{color:var(--ring)}
   <div class="wrap stack-lg">
     <div class="gap">
       <span class="eyebrow">What the formalisation found</span>
-      <h3>A gap in a standard textbook proof</h3>
-      <p>van de Geer's Lemma 10.2.1 absorbs the remainder term into <em>o<sub>P</sub>(1)</em> at a
-        point where <em>√n(θ̂−θ₀) ∈ O<sub>P</sub>(1)</em> is not yet available — it is precisely what
-        the argument is deriving. The published proof reads:</p>
+      <h3>A step a standard proof leaves out</h3>
+      <p>The proof of Lemma 10.2.1 in van de Geer's lecture notes absorbs the remainder term into
+        <em>o<sub>P</sub>(1)</em> at a point where <em>√n(θ̂−θ₀) ∈ O<sub>P</sub>(1)</em> is not yet
+        available — it is part of what the argument is deriving. The hypotheses do imply the rate,
+        and the notes obtain it later (Lemma 10.4.1) by a loss-based argument under conditions
+        described there as a relaxation; but the proof as written reads:</p>
       <p class="quote">0 = o<sub>P</sub>(n<sup>−1/2</sup>) + V(θ̂−θ₀) + o(|θ̂−θ₀|) + P<sub>n</sub>ψ<sub>θ₀</sub></p>
       <p>and reads the conclusion off. Our own paper draft has the same step, phrased as
         &ldquo;but θ<sub>n</sub> − θ₀ ∈ I, so multiplying both sides by its norm&rdquo;. Lean refused it.</p>
@@ -305,10 +307,12 @@ footer a{color:var(--ring)}
       </div>
     </div>
 
-    <div class="note"><b>Why no measurability hypotheses?</b> Mathlib measures are outer measures
+    <div class="note"><b>Why no measurability hypotheses in the ring?</b> Mathlib measures are outer measures
       defined on every set, so <code>measure_mono</code> and <code>measure_union_le</code> hold
-      unconditionally. Every closure proof routes through one union-bound lemma,
-      <code>meas_lt_norm_le_add</code>, which turns a pointwise bound into a probabilistic one.</div>
+      unconditionally; for a non-measurable map the probabilities are outer probabilities, the
+      usual convention of empirical-process theory. Every closure proof routes through one union-bound lemma,
+      <code>meas_lt_norm_le_add</code>, which turns a pointwise bound into a probabilistic one.
+      Measurability enters only in the bridges to Prokhorov, the LLN and the CLT.</div>
   </div>
 </section>
 
@@ -370,7 +374,7 @@ footer a{color:var(--ring)}
       </div>
     </div>
 
-    <div class="note"><b>What the formalisation caught.</b> Both van de Geer's published proof and
+    <div class="note"><b>What the formalisation caught.</b> Both the proof in van de Geer's lecture notes and
       our own paper draft absorb the remainder before <em>√n(θ̂−θ₀) ∈ O<sub>P</sub>(1)</em> is
       available — it is what the argument is deriving. Lean refused the step. Rather than assume
       √n-consistency, the library derives it at step 6 from an approximate factorisation, so
