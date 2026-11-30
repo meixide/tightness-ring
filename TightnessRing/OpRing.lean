@@ -394,8 +394,9 @@ end Nondegenerate
 Mathlib has `MeasureTheory.IsTightMeasureSet S`: a *set* of measures `S` is tight
 when for every `ε > 0` some compact `K` has `μ Kᶜ ≤ ε` for all `μ ∈ S`.
 
-For a.e.-measurable `X` (see `isBigOP_of_isTightMeasureSet`), `IsBigOP X` is
-exactly tightness of the **tail families of laws** of `X`.  The extra `∃ N` is
+For a.e.-measurable `X`, tightness of the family of laws of `X` implies
+`IsBigOP X` (`isBigOP_of_isTightMeasureSet`), and `IsBigOP X` is characterised by
+compact sets (`isBigOP_iff_exists_isCompact`).  The extra `∃ N` is
 the statistician's *asymptotic* reading of `O_P(1)`; tightness of the whole
 family would also be closed under sums and products, and for real random
 variables the two notions agree. -/

@@ -190,11 +190,10 @@ agree, discharging them is an `exact`.
 ## Provenance
 
 The Lean development in this repository was written with substantial assistance
-from an AI coding assistant (Claude). The author has not yet reviewed the code line
-by line: the correctness of the proofs rests on Lean's kernel, and the
-correspondence between the code and the accompanying text was audited with AI
-assistance. A review by the author of the definitions and of the statements of
-the reported results is under way. This is disclosed in line with the
+from an AI coding assistant (Claude). The author has checked the definitions and
+the statements of the reported results against the accompanying text; the
+correctness of the proofs is certified by Lean's kernel, not by the author's
+line-by-line reading. This is disclosed in line with the
 [Mathlib contribution guidelines](https://leanprover-community.github.io/contribute/index.html)
 on AI-assisted contributions.
 

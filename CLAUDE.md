@@ -103,6 +103,8 @@ Downgrading this repo to lean-rademacher's pin loses Mathlib's
 
 ## Provenance rule
 
-The README states the code was AI-assisted and author-reviewed. Any nontrivial
-new Lean added by an AI session must be flagged to the author for review before
-it is pushed — that public sentence must stay true.
+The README states the code was AI-assisted and that the author checked the
+definitions and the statements of the reported results (not the proofs, which
+the kernel certifies). Any new or changed definition or statement added by an AI
+session must be flagged to the author for that check before it is pushed — that
+public sentence must stay true.
