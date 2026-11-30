@@ -31,10 +31,35 @@ DECL = re.compile(
 )
 
 
+def strip_comments(text):
+    """Blank out Lean comments (nested `/- ... -/`, docstrings, `--` lines),
+    keeping newlines, so that prose such as a docstring line beginning with
+    the word "theorem" is never taken for a declaration."""
+    out, i, depth, n = [], 0, 0, len(text)
+    while i < n:
+        two = text[i:i + 2]
+        if two == "/-":
+            depth += 1
+            i += 2
+            continue
+        if depth and two == "-/":
+            depth -= 1
+            i += 2
+            continue
+        if not depth and two == "--":
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        ch = text[i]
+        out.append(ch if (not depth or ch == "\n") else " ")
+        i += 1
+    return "".join(out)
+
+
 def declarations():
     names = []
     for path in sorted(SRC.glob("*.lean")):
-        for m in DECL.finditer(path.read_text(encoding="utf-8")):
+        for m in DECL.finditer(strip_comments(path.read_text(encoding="utf-8"))):
             names.append(f"{NAMESPACE}.{m.group(1)}")
     # `private` declarations cannot be referenced by name and are skipped by
     # the regex above, which requires the keyword at the start of the line.
@@ -87,6 +112,11 @@ def self_test():
     assert "no axiom report for Stochastic.missing" in probs, probs
     _, probs = parse(out + "x.lean:9:0: error: unknown constant\n", names[:3])
     assert probs == ["Lean reported an error (see output above)"], probs
+    src = ("/-- docstring\ntheorem this is prose -/\ntheorem real_one : True := trivial\n"
+           "/- outer /- nested -/ still comment\nlemma hidden : True := trivial -/\n"
+           "-- theorem commented : True\n@[simp] lemma real_two : True := trivial\n")
+    found = [m.group(1) for m in DECL.finditer(strip_comments(src))]
+    assert found == ["real_one", "real_two"], found
     print("self-test passed")
 
 
